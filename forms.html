@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EliteSmashers Registration</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="card">
+        
+        <div class="left-panel">
+            <div class="overlay">
+                <h2>EliteSmashers</h2>
+                <p>Badminton Tournament 2026</p>
+                <div class="graphic-element">
+                    <i class="fas fa-shuttlecock fa-5x"></i>
+                </div>
+                <div class="info-box">
+                    <p><i class="fas fa-calendar"></i> Feb 2026</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Sports Complex</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="form-header">
+                <h3>Registration Form</h3>
+                <span class="step">Step 1/1</span>
+            </div>
+
+            <form id="trnyForm">
+                
+                <div class="input-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" placeholder="Enter your name" required>
+                </div>
+
+                <div class="row">
+                    <div class="input-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" placeholder="+91 XXXXX" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" name="email" placeholder="example@mail.com" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="input-group">
+                        <label>Gender</label>
+                        <select name="gender" id="gender" required onchange="updateCategories()">
+                            <option value="">Select</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Age</label>
+                        <input type="number" name="age" id="age" placeholder="Age" required onkeyup="updateCategories()">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Select Category</label>
+                    <select name="category" id="category" required onchange="checkDoubles()">
+                        <option value="">Enter Age & Gender first</option>
+                    </select>
+                </div>
+
+                <div class="input-group hidden" id="partnerSection">
+                    <label>Partner Name</label>
+                    <input type="text" name="partnerName" id="partnerName" placeholder="Enter Partner's Name">
+                </div>
+
+                <div class="payment-box">
+                    <h4>Payment Details</h4>
+                    <p class="price-tag">Amount: ₹<span id="priceDisplay">0</span></p>
+                    <p class="upi-id">UPI: elitesmashers@upi</p>
+                    
+                    <div class="row">
+                        <div class="input-group">
+                            <label>Transaction ID</label>
+                            <input type="text" name="transactionId" required placeholder="Enter transaction ID" title="Transaction ID provided after payment">
+                        </div>
+                        <div class="input-group">
+                            <label>Screenshot</label>
+                            <input type="file" name="paymentScreenshot" accept="image/*" required title="Upload payment screenshot (image file)" aria-label="Payment screenshot">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Register & Join WhatsApp</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateCategories() {
+        const gender = document.getElementById('gender').value;
+        const age = parseInt(document.getElementById('age').value);
+        const catSelect = document.getElementById('category');
+
+        if (!gender || !age) return;
+
+        catSelect.innerHTML = '<option value="">Select Category</option>';
+        let options = [];
+
+        // --- LOGIC IMPLEMENTATION ---
+
+        // 1. Kids Categories (U10, U13, U17)
+        if (age < 10) options.push(`U-10 ${gender === 'Male' ? 'Boys' : 'Girls'} Singles`);
+        if (age < 13) options.push(`U-13 ${gender === 'Male' ? 'Boys' : 'Girls'} Singles`);
+        if (age < 18) options.push(`U-17 ${gender === 'Male' ? 'Boys' : 'Girls'} Singles`);
+
+        // 2. Adult Categories (18+)
+        if (age >= 18) {
+            if (gender === 'Male') {
+                options.push("Open Men's Singles", "Open Men's Doubles", "Mixed Doubles");
+            } else {
+                options.push("Open Women's Singles", "Open Women's Doubles", "Mixed Doubles");
+            }
+        }
+
+        // 3. Veterans (35+) - They get 35+ AND Open categories
+        if (age >= 35 && gender === 'Male') {
+            options.push("35+ Men's Singles", "35+ Men's Doubles");
+            // Ensure Open categories are added if not already there
+            if (!options.includes("Open Men's Singles")) options.push("Open Men's Singles", "Open Men's Doubles");
+        }
+
+        // Populate Dropdown
+        if(options.length === 0) {
+            let opt = document.createElement('option');
+            opt.text = "No categories available for this age";
+            catSelect.add(opt);
+        } else {
+            options.forEach(cat => {
+                let opt = document.createElement('option');
+                opt.value = cat;
+                opt.innerText = cat;
+                catSelect.appendChild(opt);
+            });
+        }
+    }
+
+    function checkDoubles() {
+        const category = document.getElementById('category').value;
+        const partnerDiv = document.getElementById('partnerSection');
+        const priceDisplay = document.getElementById('priceDisplay');
+        const partnerInput = document.getElementById('partnerName');
+
+        if (category.toLowerCase().includes('doubles')) {
+            partnerDiv.classList.remove('hidden');
+            partnerInput.required = true;
+            priceDisplay.innerText = "1599";
+        } else {
+            partnerDiv.classList.add('hidden');
+            partnerInput.required = false;
+            priceDisplay.innerText = "799";
+        }
+    }
+
+    // Submit Handler
+    document.getElementById('trnyForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        formData.append('amountPaid', document.getElementById('priceDisplay').innerText);
+
+        try {
+            const res = await fetch('http://localhost:3000/register', {
+                method: 'POST',
+                body: formData
+            });
+            const result = await res.json();
+            
+            if (result.success) {
+                alert("Registration Successful! Joining WhatsApp Group...");
+                // Replace with actual link
+                window.location.href = "https://chat.whatsapp.com/YOUR_LINK"; 
+            } else {
+                alert("Error registering.");
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    });
+</script>
+</body>
+</html>
